@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { generatePosts } from "@/lib/llm";
+import { sendDraftForApproval } from "@/lib/telegram";
 
 const bodySchema = z.object({
   rawNotes: z.string().min(1, "Raw notes are required"),
@@ -55,6 +56,20 @@ export async function POST(request: NextRequest) {
         })
       )
     );
+
+    const xDraft = drafts.find((d) => d.platform === "X");
+    if (xDraft) {
+      sendDraftForApproval(xDraft.id, xDraft.content).then((msgId) => {
+        if (msgId) {
+          prisma.draftPost
+            .update({
+              where: { id: xDraft.id },
+              data: { telegramMessageId: msgId },
+            })
+            .catch(console.error);
+        }
+      });
+    }
 
     return NextResponse.json({ logId: devLog.id, drafts }, { status: 201 });
   } catch (error) {
