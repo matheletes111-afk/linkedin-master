@@ -22,25 +22,14 @@ function getClient(): TwitterApi {
 
 export async function postToTwitter(
   text: string,
-  imageUrl?: string
+  imageUrl?: string // Hum isko abhi use nahi karenge due to Free Tier restriction
 ): Promise<string> {
   const twitterClient = getClient();
 
-  let mediaIds: string[] = [];
-
-  if (imageUrl) {
-    const response = await fetch(imageUrl);
-    const buffer = Buffer.from(await response.arrayBuffer());
-    const mediaId = await twitterClient.v1.uploadMedia(buffer, {
-      mimeType: response.headers.get("content-type") || "image/jpeg",
-    });
-    mediaIds = [mediaId];
-  }
-
-  const tweet = await twitterClient.v2.tweet({
-    text,
-    media: mediaIds.length > 0 ? { media_ids: mediaIds as [string] } : undefined,
-  });
+  // Twitter API v2 Free Tier sirf text allow karta hai. 
+  // Media upload (v1) pe 402 Payment Required error aata hai.
+  // Isliye hum yahan directly sirf text post kar rahe hain.
+  const tweet = await twitterClient.v2.tweet(text);
 
   return `https://x.com/i/status/${tweet.data.id}`;
 }
