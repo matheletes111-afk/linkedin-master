@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@theme {
+  --color-dashboard-bg: #0f172a;
+  --color-dashboard-card: #1e293b;
+  --color-dashboard-border: #334155;
+  --color-dashboard-accent: #38bdf8;
+  --color-dashboard-success: #22c55e;
+  --color-dashboard-warning: #eab308;
+  --color-dashboard-muted: #94a3b8;
+}

@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Creator {
+  id        String   @id @default(cuid())
+  handle    String
+  platform  String
+  createdAt DateTime @default(now())
+  drafts    DraftPost[]
+}
+
+model DevLog {
+  id        String     @id @default(cuid())
+  createdAt DateTime   @default(now())
+  rawNotes  String
+  category  String
+  drafts    DraftPost[]
+}
+
+model DraftPost {
+  id                String   @id @default(cuid())
+  createdAt         DateTime @default(now())
+  logId             String
+  platform          String
+  content           String
+  status            String   @default("Pending")
+  scheduledTime     DateTime?
+  imageUrl          String?
+  telegramMessageId String?
+  creatorId         String?
+  log               DevLog   @relation(fields: [logId], references: [id], onDelete: Cascade)
+  creator           Creator? @relation(fields: [creatorId], references: [id])
+
+  @@index([status])
+  @@index([logId])
+  @@index([creatorId])
+}
